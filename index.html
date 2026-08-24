@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bíblia JFA — Offline</title>
+<title>Bíblia ACF — Offline</title>
 <style>
 *{margin:0; padding:0; box-sizing:border-box; font-family:system-ui, -apple-system, sans-serif;}
 
@@ -11,44 +11,68 @@
   --bg:#ffffff; --card:#f8fafc; --text:#1e293b; --text2:#475569;
   --p:#2563eb; --p-light:#dbeafe; --s:#10b981; --a:#f59e0b; --g:#94a3b8;
   --b:#e2e8f0; --shadow:0 2px 12px rgba(0,0,0,.08); --r:16px;
+  --verse-font:1.1rem;
 }
 .dark{
   --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --text2:#cbd5e1;
   --p:#60a5fa; --p-light:#1e3a5f; --b:#334155; --shadow:0 2px 12px rgba(0,0,0,.3);
 }
 
+/* Tamanhos de letra */
+body.font-sm{ --verse-font:0.95rem; }
+body.font-md{ --verse-font:1.1rem; }
+body.font-lg{ --verse-font:1.3rem; }
+body.font-xl{ --verse-font:1.55rem; }
+
 body{background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:90px; transition:all .35s ease;}
 
-header{position:sticky; top:0; background:var(--card); padding:14px 20px; box-shadow:var(--shadow); z-index:100; display:flex; align-items:center; justify-content:space-between;}
+header{position:sticky; top:0; background:var(--card); padding:14px 20px; box-shadow:var(--shadow); z-index:100; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;}
 header h1{font-size:1.15rem; font-weight:700; display:flex; align-items:center; gap:8px;}
+.header-actions{display:flex; align-items:center; gap:6px;}
 header button{background:none; border:none; font-size:1.4rem; cursor:pointer; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; transition:background .2s;}
 header button:hover{background:var(--b);}
+
+.font-controls{display:flex; gap:4px; background:var(--b); padding:4px; border-radius:24px;}
+.font-btn{background:transparent; border:none; color:var(--text2); font-weight:700; cursor:pointer; padding:4px 10px; border-radius:20px; transition:all .2s; font-family:Georgia, serif;}
+.font-btn:hover{background:var(--p-light);}
+.font-btn.active{background:var(--p); color:#fff; box-shadow:0 2px 6px rgba(37,99,235,.3);}
+.font-btn[data-size="sm"]{font-size:0.8rem;}
+.font-btn[data-size="md"]{font-size:1rem;}
+.font-btn[data-size="lg"]{font-size:1.2rem;}
+.font-btn[data-size="xl"]{font-size:1.4rem;}
 
 .aviso-pasta{background:var(--p-light); border-left:4px solid var(--p); padding:14px 18px; margin:16px; border-radius:12px; font-size:.95rem; line-height:1.6;}
 .aviso-pasta span{font-weight:600; color:var(--p);}
 
 .container{max-width:720px; margin:0 auto; padding:0 20px 20px;}
 
-.btn-selecionar-pasta{width:100%; padding:16px; border-radius:var(--r); border:none; background:var(--p); color:#fff; font-size:1rem; font-weight:600; cursor:pointer; transition:all .2s; box-shadow:0 4px 12px rgba(37,99,235,.25); margin-bottom:12px;}
-.btn-selecionar-pasta:active{transform:scale(.98);}
-.btn-limpar-cache{background:var(--b); color:var(--text); margin-top:8px;}
-.pasta-status{text-align:center; padding:10px; border-radius:8px; background:var(--b); color:var(--text2); font-size:.9rem; margin-bottom:20px; line-height:1.5;}
-.pasta-status.conectada{background:rgba(16,185,129,.15); color:var(--s); border:1px solid var(--s);}
-.pasta-status.cache{background:rgba(96,165,250,.15); color:var(--p); border:1px solid var(--p);}
+.status-bar{display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--card); padding:14px 18px; border-radius:var(--r); box-shadow:var(--shadow); margin-bottom:16px;}
+.status-bar .stats{font-weight:700; font-size:1rem; color:var(--p);}
+.status-bar .info{font-size:.85rem; color:var(--text2); line-height:1.5;}
+.btn-limpar-cache{background:var(--b); color:var(--text); border:none; padding:8px 14px; border-radius:10px; cursor:pointer; font-size:.85rem; font-weight:600;}
+.btn-limpar-cache:hover{background:var(--g);}
 
 .tabs{display:flex; gap:10px; margin-bottom:20px; overflow-x:auto; padding-bottom:4px;}
 .tab{padding:10px 18px; border-radius:24px; border:none; background:transparent; color:var(--g); font-weight:600; cursor:pointer; white-space:nowrap; transition:all .25s; font-size:.95rem;}
 .tab.active{background:var(--p); color:#fff; box-shadow:0 4px 12px rgba(37,99,235,.25);}
 
 .book-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(105px, 1fr)); gap:10px;}
-.book-btn{padding:12px 8px; border-radius:var(--r); border:2px solid var(--b); background:var(--card); color:var(--text); font-size:.85rem; cursor:pointer; transition:all .25s ease; display:flex; flex-direction:column; align-items:center; gap:4px;}
-.book-btn:hover{border-color:var(--p); transform:translateY(-3px); box-shadow:var(--shadow); background:var(--p-light);}
+.book-btn{padding:12px 8px; border-radius:var(--r); border:2px solid var(--b); background:var(--card); color:var(--text); font-size:.85rem; cursor:pointer; transition:all .25s ease; display:flex; flex-direction:column; align-items:center; gap:4px; position:relative;}
+.book-btn:hover{transform:translateY(-3px); box-shadow:var(--shadow);}
 .book-btn .num{font-weight:800; font-size:.95rem; color:var(--p);}
 .book-btn .nome{font-size:.8rem; text-align:center; line-height:1.2;}
-.book-btn.sem-arquivo{border-style:dashed; border-color:var(--g); opacity:.7;}
+.book-btn .badge{font-size:.7rem; padding:2px 6px; border-radius:8px; margin-top:2px;}
+
+.book-btn.sem-arquivo{border-style:dashed; border-color:var(--g); opacity:.85;}
 .book-btn.sem-arquivo:hover{border-color:var(--a); background:rgba(245,158,11,.1);}
-.book-btn.tem-arquivo{border-color:var(--s); background:rgba(16,185,129,.05);}
+.book-btn.sem-arquivo .badge{background:rgba(148,163,184,.2); color:var(--g);}
+
+.book-btn.tem-arquivo{border-color:var(--s); background:rgba(16,185,129,.08);}
 .book-btn.tem-arquivo .num{color:var(--s);}
+.book-btn.tem-arquivo .badge{background:rgba(16,185,129,.2); color:var(--s);}
+
+.loading-indicator{position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:28px; height:28px; border:3px solid var(--b); border-top-color:var(--p); border-radius:50%; animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
 
 .top-bar{display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;}
 .top-bar button{padding:10px 16px; border-radius:var(--r); border:none; cursor:pointer; font-weight:600; font-size:.9rem; transition:all .2s; display:flex; align-items:center; gap:6px;}
@@ -60,11 +84,11 @@ header button:hover{background:var(--b);}
 .chapter-nav button{padding:12px 22px; border-radius:var(--r); border:none; background:var(--p); color:#fff; cursor:pointer; font-size:1rem; font-weight:600; transition:all .2s; box-shadow:0 4px 12px rgba(37,99,235,.25);}
 .chapter-nav button:disabled{opacity:.35; cursor:not-allowed; transform:none; box-shadow:none;}
 .chapter-nav button:active{transform:scale(.96);}
-.chapter-number{font-weight:800; font-size:1.1rem; color:var(--p);}
+.chapter-number{font-weight:800; font-size:1.1rem; color:var(--p); text-align:center; flex:1; padding:0 10px;}
 
-.verse{padding:14px 12px; margin:6px 0; border-radius:10px; cursor:pointer; transition:all .2s ease; line-height:1.8; font-size:1.05rem; border-left:3px solid transparent; word-wrap:break-word; white-space:pre-wrap;}
+.verse{padding:14px 12px; margin:6px 0; border-radius:10px; cursor:pointer; transition:all .2s ease; line-height:1.7; font-size:var(--verse-font); border-left:3px solid transparent; word-wrap:break-word; white-space:pre-wrap;}
 .verse:hover{background:var(--p-light); border-left-color:var(--p);}
-.verse-num{font-weight:800; color:var(--p); margin-right:12px; font-size:.95rem; display:inline-block; min-width:28px;}
+.verse-num{font-weight:800; color:var(--p); margin-right:12px; font-size:0.85em; display:inline-block; min-width:28px; vertical-align:top;}
 .verse.fav{border-left-color:var(--a);}
 .verse.yellow{background:rgba(251,191,36,.2);}
 .verse.green{background:rgba(16,185,129,.2);}
@@ -91,7 +115,7 @@ nav span{font-size:1.35rem;}
 .fav-item{padding:16px; border-bottom:1px solid var(--b); cursor:pointer; transition:background .2s; border-radius:10px; margin-bottom:4px;}
 .fav-item:hover{background:var(--p-light);}
 .fav-book{font-weight:700; font-size:1rem; margin-bottom:6px; color:var(--p);}
-.fav-text{font-size:.95rem; color:var(--text2); line-height:1.6;}
+.fav-text{font-size:var(--verse-font); color:var(--text2); line-height:1.6;}
 .empty-state{text-align:center; padding:80px 20px; color:var(--g); line-height:1.7; font-size:1.05rem;}
 .toast{position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:var(--card); color:var(--text); padding:14px 28px; border-radius:50px; box-shadow:var(--shadow); z-index:1000; opacity:0; transition:all .3s; pointer-events:none; font-weight:600; max-width:85%; text-align:center;}
 .toast.show{opacity:1; transform:translateX(-50%) translateY(-5px);}
@@ -99,31 +123,55 @@ nav span{font-size:1.35rem;}
 
 input[type="file"]{display:none;}
 
+.modal{position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,.6); display:none; justify-content:center; align-items:center; z-index:500; padding:20px;}
+.modal.show{display:flex;}
+.modal-content{background:var(--card); padding:24px; border-radius:var(--r); max-width:420px; width:100%; box-shadow:var(--shadow);}
+.modal-content h3{margin-bottom:12px; color:var(--p);}
+.modal-content p{margin-bottom:16px; line-height:1.6; color:var(--text2);}
+.modal-content .btn-row{display:flex; gap:10px; flex-wrap:wrap;}
+.modal-content button{flex:1; padding:12px; border:none; border-radius:10px; font-weight:600; cursor:pointer;}
+.modal-content .btn-primary{background:var(--p); color:#fff;}
+.modal-content .btn-secondary{background:var(--b); color:var(--text);}
+
 @media (max-width:480px){
   .chapter-nav button{padding:10px 16px; font-size:.95rem;}
-  .verse{font-size:1rem; padding:12px 10px;}
+  .verse{padding:12px 10px;}
+  .book-grid{grid-template-columns:repeat(auto-fill, minmax(95px, 1fr));}
+  header h1{font-size:1rem;}
+  .font-btn{padding:4px 8px;}
 }
 </style>
 </head>
-<body>
+<body class="font-md">
 
 <header>
-  <h1>📖 Bíblia JFA — Offline</h1>
-  <button id="btnTheme" title="Modo Dia/Noite">🌙</button>
+  <h1>📖 Bíblia ACF — Offline</h1>
+  <div class="header-actions">
+    <div class="font-controls" id="fontControls">
+      <button class="font-btn" data-size="sm" title="Letra pequena">A</button>
+      <button class="font-btn active" data-size="md" title="Letra média">A</button>
+      <button class="font-btn" data-size="lg" title="Letra grande">A</button>
+      <button class="font-btn" data-size="xl" title="Letra extra grande">A</button>
+    </div>
+    <button id="btnTheme" title="Modo Dia/Noite">🌙</button>
+  </div>
 </header>
 
 <div class="aviso-pasta">
-  📁 <span>Leitor flexível + Banco de Dados Local — botões 100% funcionando!</span><br>
-  Selecione a pasta 1x só. Os dados ficam salvos mesmo sem internet.
+  📁 <span>Bíblia ACF — Carregue um livro por vez!</span><br>
+  Clique num livro cinza para selecionar o arquivo .txt da versão ACF. Depois fica salvo no dispositivo — não precisa carregar de novo.
 </div>
 
 <!-- Tela Livros -->
 <div id="mainScreen" class="container">
-  <button class="btn-selecionar-pasta" id="btnSelecionarPasta">📁 Selecionar Pasta "jfa"</button>
-  <button class="btn-selecionar-pasta btn-limpar-cache" id="btnLimparCache" style="display:none;">🗑️ Limpar Banco de Dados e Reiniciar</button>
-  <input type="file" id="inputPasta" webkitdirectory directory multiple>
-  <div class="pasta-status" id="pastaStatus">⚠️ Nenhuma pasta selecionada — 66 livros abaixo</div>
-  
+  <div class="status-bar">
+    <div>
+      <div class="stats" id="statsCount">📖 0/66 livros salvos</div>
+      <div class="info" id="statsInfo">Clique em um livro cinza para carregar seu arquivo .txt da ACF</div>
+    </div>
+    <button class="btn-limpar-cache" id="btnLimparCache" style="display:none;">🗑️ Limpar Tudo</button>
+  </div>
+
   <div class="tabs">
     <button class="tab active" data-test="AT" onclick="trocarTestamento('AT')">📜 Antigo (01-39)</button>
     <button class="tab" data-test="NT" onclick="trocarTestamento('NT')">✝️ Novo (40-66)</button>
@@ -154,6 +202,19 @@ input[type="file"]{display:none;}
   <div id="favList"></div>
 </div>
 
+<!-- Modal de seleção de arquivo -->
+<div id="fileModal" class="modal">
+  <div class="modal-content">
+    <h3 id="modalTitle">📄 Selecione o arquivo</h3>
+    <p id="modalText">Escolha o arquivo .txt do livro.</p>
+    <div class="btn-row">
+      <button class="btn-primary" id="btnSelectFile">📁 Escolher Arquivo</button>
+      <button class="btn-secondary" onclick="fecharModal()">Cancelar</button>
+    </div>
+    <input type="file" id="inputArquivo" accept=".txt,text/plain">
+  </div>
+</div>
+
 <!-- Barra de Cores -->
 <div id="colorBar" class="color-bar">
   <button class="color-btn none" onclick="marcarVersiculo('')" title="Sem cor"></button>
@@ -173,11 +234,6 @@ input[type="file"]{display:none;}
 <div id="toast" class="toast"></div>
 
 <script>
-// ============================================================
-// 📖 BÍBLIA JFA — CÓDIGO CORRIGIDO E OTIMIZADO
-// ✅ IndexedDB (sem limite de 5MB) | Parser inteligente de versos
-// ============================================================
-
 const LIVROS = [
   {num:'01', id:'gn', nome:'Gênesis', caps:50, test:'AT'},
   {num:'02', id:'ex', nome:'Êxodo', caps:40, test:'AT'},
@@ -250,19 +306,39 @@ const LIVROS = [
 let currentTestament = 'AT';
 let currentBook = null;
 let currentChapter = 1;
-let favoritos = JSON.parse(localStorage.getItem('biblia_favs_jfa') || '[]');
-let marcacoes = JSON.parse(localStorage.getItem('biblia_marks_jfa') || '{}');
+let favoritos = JSON.parse(localStorage.getItem('biblia_favs_acf') || '[]');
+let marcacoes = JSON.parse(localStorage.getItem('biblia_marks_acf') || '{}');
 let versiculoClicado = null;
 let isDark = false;
-let arquivosDisponiveis = {};
-let pastaSelecionada = false;
+let currentFontSize = 'md';
+let livroParaCarregar = null;
 
-// ============================================================
-// 🗄️ INDEXEDDB (Substitui localStorage para evitar limite de 5MB)
-// ============================================================
-const DB_NAME = 'BibliaJFADB';
+const DB_NAME = 'BibliaACFDB';
 const DB_VERSION = 1;
 let db;
+
+// ============================================================
+// 🔤 CONTROLE DE TAMANHO DA LETRA
+// ============================================================
+function setFontSize(size) {
+  document.body.classList.remove('font-sm', 'font-md', 'font-lg', 'font-xl');
+  document.body.classList.add(`font-${size}`);
+  currentFontSize = size;
+  localStorage.setItem('biblia_font_acf', size);
+  
+  document.querySelectorAll('.font-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.size === size);
+  });
+  
+  const labels = {sm:'pequena', md:'média', lg:'grande', xl:'extra grande'};
+  showToast(`🔤 Letra ${labels[size]}`);
+}
+
+document.getElementById('fontControls').addEventListener('click', (e) => {
+  if (e.target.classList.contains('font-btn')) {
+    setFontSize(e.target.dataset.size);
+  }
+});
 
 function initDB() {
   return new Promise((resolve, reject) => {
@@ -270,7 +346,6 @@ function initDB() {
     request.onupgradeneeded = (event) => {
       db = event.target.result;
       if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
-      if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
     };
     request.onsuccess = (event) => { db = event.target.result; resolve(db); };
     request.onerror = (event) => reject(event.target.error);
@@ -297,17 +372,13 @@ function getFromDB(storeName, key) {
 
 function clearDB() {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(['files', 'meta'], 'readwrite');
+    const tx = db.transaction('files', 'readwrite');
     tx.objectStore('files').clear();
-    tx.objectStore('meta').clear();
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
 }
 
-// ============================================================
-// 🧹 LIMPAR TEXTO
-// ============================================================
 function limparTexto(texto) {
   if (!texto) return '';
   return texto
@@ -318,70 +389,55 @@ function limparTexto(texto) {
     .trim();
 }
 
-// ============================================================
-// 🔑 LEITURA FLEXÍVEL — ACEITA QUALQUER FORMATO!
-// ============================================================
-function parsearTextoBiblia(texto, livroInfo) {
+function parsearTextoBiblia(texto) {
   const capitulos = {};
   const linhas = texto.split('\n');
   let capituloAtual = 1;
-  let versiculoAtual = 1;
   capitulos[1] = [];
 
   for (let i = 0; i < linhas.length; i++) {
     let linha = linhas[i].trim();
     if (!linha) continue;
 
-    // Remove marcadores comuns de início de linha
     linha = linha.replace(/^[●■□▪▸►◦•\-\*]\s*/, '');
 
-    // 1. Detecta Capítulo (ex: "CAPÍTULO 1", "Capítulo 1", "Cap. 1")
     const matchCap = linha.match(/^(?:cap[ií]tulo|cap\.?)\s*(\d+)\s*$/i);
     if (matchCap) {
       capituloAtual = parseInt(matchCap[1], 10);
       if (!capitulos[capituloAtual]) capitulos[capituloAtual] = [];
-      versiculoAtual = 1;
       continue;
     }
 
-    // 2. Detecta Versículo (ex: "1:1 Texto" ou "1 No princípio...")
     const matchVers1 = linha.match(/^(\d+)\s*[:：]\s*(\d+)\s+(.+)$/);
     if (matchVers1) {
       capituloAtual = parseInt(matchVers1[1], 10);
       const ver = parseInt(matchVers1[2], 10);
       if (!capitulos[capituloAtual]) capitulos[capituloAtual] = [];
       capitulos[capituloAtual].push({ num: ver, texto: matchVers1[3].trim() });
-      versiculoAtual = ver + 1;
       continue;
     }
 
     const matchVers2 = linha.match(/^(\d+)[\.\s]\s*(.+)$/);
     if (matchVers2) {
       const ver = parseInt(matchVers2[1], 10);
-      // Heurística: se for "1 " e o capítulo já tem muitos versículos, é um novo capítulo sem marcador
       if (ver === 1 && capitulos[capituloAtual] && capitulos[capituloAtual].length > 20) {
         capituloAtual++;
         if (!capitulos[capituloAtual]) capitulos[capituloAtual] = [];
-        versiculoAtual = 1;
       }
       if (!capitulos[capituloAtual]) capitulos[capituloAtual] = [];
       capitulos[capituloAtual].push({ num: ver, texto: matchVers2[2].trim() });
-      versiculoAtual = ver + 1;
       continue;
     }
 
-    // 3. Se não for versículo nem capítulo, é continuação do versículo anterior (suporte a múltiplas linhas)
     if (capitulos[capituloAtual] && capitulos[capituloAtual].length > 0) {
       const ultimo = capitulos[capituloAtual][capitulos[capituloAtual].length - 1];
       ultimo.texto += ' ' + linha;
     } else {
       if (!capitulos[capituloAtual]) capitulos[capituloAtual] = [];
-      capitulos[capituloAtual].push({ num: versiculoAtual, texto: linha });
-      versiculoAtual++;
+      capitulos[capituloAtual].push({ num: capitulos[capituloAtual].length + 1, texto: linha });
     }
   }
 
-  // Limpa capítulos vazios
   for (const cap in capitulos) {
     if (!capitulos[cap] || capitulos[cap].length === 0) delete capitulos[cap];
   }
@@ -389,151 +445,176 @@ function parsearTextoBiblia(texto, livroInfo) {
   return capitulos;
 }
 
-// ============================================================
-// 📁 SELECIONAR PASTA — PROCESSAMENTO EM LOTE
-// ============================================================
-document.getElementById('btnSelecionarPasta').addEventListener('click', () => {
-  document.getElementById('inputPasta').click();
+async function contarLivrosSalvos() {
+  let count = 0;
+  for (const livro of LIVROS) {
+    const reg = await getFromDB('files', livro.id);
+    if (reg && reg.data) count++;
+  }
+  return count;
+}
+
+async function livroEstaSalvo(bookId) {
+  const reg = await getFromDB('files', bookId);
+  return !!(reg && reg.data);
+}
+
+async function atualizarStatusBar() {
+  const count = await contarLivrosSalvos();
+  document.getElementById('statsCount').textContent = `📖 ${count}/66 livros salvos`;
+  
+  if (count === 0) {
+    document.getElementById('statsInfo').textContent = 'Clique num livro cinza para carregar seu arquivo .txt da ACF';
+    document.getElementById('btnLimparCache').style.display = 'none';
+  } else if (count < 66) {
+    document.getElementById('statsInfo').textContent = `Livros salvos abrem instantaneamente, sem precisar do arquivo!`;
+    document.getElementById('btnLimparCache').style.display = 'block';
+  } else {
+    document.getElementById('statsInfo').textContent = '🎉 Bíblia ACF completa! Todos os 66 livros salvos no dispositivo.';
+    document.getElementById('btnLimparCache').style.display = 'block';
+  }
+}
+
+async function renderBooks() {
+  const list = document.getElementById('bookList');
+  list.innerHTML = '';
+  
+  const livrosDoTestamento = LIVROS.filter(l => l.test === currentTestament);
+  
+  for (const book of livrosDoTestamento) {
+    const salvo = await livroEstaSalvo(book.id);
+    const btn = document.createElement('button');
+    btn.className = `book-btn ${salvo ? 'tem-arquivo' : 'sem-arquivo'}`;
+    btn.dataset.bookId = book.id;
+    
+    const badgeText = salvo ? '✓ Salvo' : 'Carregar';
+    btn.innerHTML = `
+      <span class="num">${book.num}</span>
+      <span class="nome">${book.nome}</span>
+      <span class="badge">${badgeText}</span>
+    `;
+    
+    btn.onclick = () => clicarLivro(book);
+    list.appendChild(btn);
+  }
+}
+
+async function clicarLivro(book) {
+  const salvo = await livroEstaSalvo(book.id);
+  
+  if (salvo) {
+    await abrirLivro(book);
+  } else {
+    abrirModalSelecaoArquivo(book);
+  }
+}
+
+function abrirModalSelecaoArquivo(book) {
+  livroParaCarregar = book;
+  document.getElementById('modalTitle').textContent = `📄 Selecione ${book.nome}`;
+  document.getElementById('modalText').innerHTML = `
+    Escolha o arquivo <strong>.txt</strong> da <strong>ACF</strong> do livro de <strong>${book.nome}</strong>.<br>
+    Depois de carregado, ele ficará salvo no dispositivo permanentemente.
+  `;
+  document.getElementById('fileModal').classList.add('show');
+}
+
+function fecharModal() {
+  document.getElementById('fileModal').classList.remove('show');
+  livroParaCarregar = null;
+  document.getElementById('inputArquivo').value = '';
+}
+
+document.getElementById('btnSelectFile').addEventListener('click', () => {
+  document.getElementById('inputArquivo').click();
 });
-document.getElementById('btnLimparCache').addEventListener('click', limparCache);
 
-document.getElementById('inputPasta').addEventListener('change', async (e) => {
-  const arquivos = e.target.files;
-  if (!arquivos || arquivos.length === 0) {
-    showToast('⚠️ Nenhuma pasta selecionada!');
-    return;
-  }
-
-  showToast('⏳ Processando arquivos... Isso pode levar alguns segundos.');
+document.getElementById('inputArquivo').addEventListener('change', async (e) => {
+  const arquivo = e.target.files[0];
   
-  let arquivosDisponiveisTemp = {};
-  let contadorTxt = 0;
-
-  for (let i = 0; i < arquivos.length; i++) {
-    const arquivo = arquivos[i];
-    const nomeArquivo = arquivo.name.trim();
-    if (nomeArquivo.toLowerCase().endsWith('.txt')) {
-      contadorTxt++;
-      try {
-        const texto = await lerArquivoTexto(arquivo);
-        
-        // Encontra o livro correspondente
-        const livroEncontrado = LIVROS.find(l => {
-          const num = l.num;
-          const nomeSemAcento = l.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-          const id = l.id.toLowerCase();
-          const arq = nomeArquivo.toLowerCase().trim();
-          const temNumero = arq.includes(num) || arq.includes(num.replace(/^0/, ''));
-          const temNome = arq.includes(nomeSemAcento) || arq.includes(id) || arq.includes(l.nome.toLowerCase());
-          return (temNumero && temNome) || arq.startsWith(num + "-") || arq.startsWith(num + "_") || arq.startsWith(num + ".");
-        });
-
-        if (livroEncontrado) {
-          const parsed = parsearTextoBiblia(texto, livroEncontrado);
-          await saveToDB('files', { id: livroEncontrado.id, data: parsed });
-          arquivosDisponiveisTemp[livroEncontrado.id] = nomeArquivo;
-        }
-      } catch (err) {
-        console.error("Erro ao processar", nomeArquivo, err);
-      }
+  if (!arquivo || !livroParaCarregar) return;
+  
+  const btn = document.querySelector(`.book-btn[data-book-id="${livroParaCarregar.id}"]`);
+  
+  try {
+    const originalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<div class="loading-indicator"></div>`;
+    
+    showToast(`⏳ Carregando ${livroParaCarregar.nome} (ACF)...`);
+    
+    const texto = await lerArquivoTexto(arquivo);
+    const parsed = parsearTextoBiblia(texto);
+    const capsDetectados = Object.keys(parsed).length;
+    
+    if (capsDetectados === 0) {
+      throw new Error('Nenhum capítulo foi detectado no arquivo. Verifique o formato.');
     }
+    
+    await saveToDB('files', {
+      id: livroParaCarregar.id,
+      data: parsed,
+      versao: 'ACF',
+      nomeArquivo: arquivo.name,
+      dataSalvo: new Date().toISOString(),
+      capitulos: capsDetectados
+    });
+    
+    fecharModal();
+    await renderBooks();
+    await atualizarStatusBar();
+    
+    showToast(`✅ ${livroParaCarregar.nome} (ACF) salvo! (${capsDetectados} capítulos)`);
+    
+    setTimeout(async () => {
+      await abrirLivro(livroParaCarregar);
+    }, 500);
+    
+  } catch (err) {
+    console.error(err);
+    showToast(`❌ Erro: ${err.message}`);
+    btn.disabled = false;
+    btn.innerHTML = originalHTML || `
+      <span class="num">${livroParaCarregar.num}</span>
+      <span class="nome">${livroParaCarregar.nome}</span>
+      <span class="badge">Carregar</span>
+    `;
   }
-
-  await saveToDB('meta', { key: 'arquivosDisponiveis', data: arquivosDisponiveisTemp });
-  await saveToDB('meta', { key: 'pastaSelecionada', data: true });
-  await saveToDB('meta', { key: 'dataCache', data: new Date().toISOString() });
-
-  arquivosDisponiveis = arquivosDisponiveisTemp;
-  pastaSelecionada = true;
-
-  const statusEl = document.getElementById('pastaStatus');
-  const livrosEncontrados = Object.keys(arquivosDisponiveis).length;
-  statusEl.innerHTML = `✅ ${contadorTxt} arquivos .txt processados<br>📖 ${livrosEncontrados}/66 livros prontos<br>💾 Salvo no banco de dados local!`;
-  statusEl.classList.add('conectada');
-  document.getElementById('btnSelecionarPasta').style.display = 'none';
-  document.getElementById('btnLimparCache').style.display = 'block';
   
-  renderBooks();
-  showToast(`✅ ${livrosEncontrados}/66 livros carregados com sucesso!`);
+  document.getElementById('inputArquivo').value = '';
 });
 
 function lerArquivoTexto(arquivo) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const leitor = new FileReader();
     leitor.onload = (e) => resolve(limparTexto(e.target.result));
+    leitor.onerror = () => reject(new Error('Falha ao ler o arquivo'));
     leitor.readAsText(arquivo, 'UTF-8');
   });
 }
 
-async function limparCache() {
+document.getElementById('btnLimparCache').addEventListener('click', async () => {
+  if (!confirm('⚠️ Apagar TODOS os livros ACF salvos do dispositivo?\n\nVocê terá que carregar cada arquivo .txt novamente.')) return;
+  
   try {
     await clearDB();
-    arquivosDisponiveis = {};
-    pastaSelecionada = false;
-    showToast('🗑️ Banco de dados limpo! Selecione a pasta novamente.');
-    document.getElementById('btnSelecionarPasta').style.display = 'block';
-    document.getElementById('btnLimparCache').style.display = 'none';
-    document.getElementById('pastaStatus').className = 'pasta-status';
-    document.getElementById('pastaStatus').textContent = '⚠️ Nenhuma pasta selecionada';
-    renderBooks();
+    await renderBooks();
+    await atualizarStatusBar();
+    showToast('🗑️ Todos os livros ACF foram apagados do dispositivo.');
   } catch (e) {
     showToast('❌ Erro ao limpar banco de dados.');
   }
-}
+});
 
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3000);
-}
-
-function saveFavs() { localStorage.setItem('biblia_favs_jfa', JSON.stringify(favoritos)); }
-function saveMarks() { localStorage.setItem('biblia_marks_jfa', JSON.stringify(marcacoes)); }
-
-// ============================================================
-// 📖 NAVEGAÇÃO DE LIVROS
-// ============================================================
-function trocarTestamento(test) {
-  currentTestament = test;
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelector(`.tab[data-test="${test}"]`).classList.add('active');
-  renderBooks();
-}
-
-function renderBooks() {
-  const list = document.getElementById('bookList');
-  list.innerHTML = '';
-  
-  if (!pastaSelecionada) {
-    list.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--g);">👆 Selecione a pasta "jfa" acima...</p>';
-    return;
-  }
-  
-  LIVROS.filter(l => l.test === currentTestament).forEach(book => {
-    const temArquivo = arquivosDisponiveis[book.id] !== undefined;
-    const btn = document.createElement('button');
-    btn.className = `book-btn ${temArquivo ? 'tem-arquivo' : 'sem-arquivo'}`;
-    btn.innerHTML = `<span class="num">${book.num}</span><span class="nome">${book.nome}</span>`;
-    
-    if (temArquivo) {
-      btn.onclick = () => abrirLivro(book);
-    } else {
-      btn.onclick = () => showToast(`⚠️ ${book.nome} — Arquivo não encontrado na pasta!`);
-    }
-    list.appendChild(btn);
-  });
-}
-
-function abrirLivro(book) {
+async function abrirLivro(book) {
   currentBook = book;
   currentChapter = 1;
   document.getElementById('bookNameTitle').textContent = `${book.num} ${book.nome}`;
   document.getElementById('mainScreen').classList.add('hidden');
+  document.getElementById('favScreen').classList.add('hidden');
   document.getElementById('readScreen').classList.remove('hidden');
   atualizarBotaoFavoritoLivro();
-  carregarCapitulo();
-  showToast(`📖 Abrindo ${book.nome}...`);
+  await carregarCapitulo();
 }
 
 function voltarParaLivros() {
@@ -541,11 +622,9 @@ function voltarParaLivros() {
   document.getElementById('mainScreen').classList.remove('hidden');
   currentBook = null;
   currentChapter = 1;
+  atualizarStatusBar();
 }
 
-// ============================================================
-// 📖 CARREGAMENTO DE CAPÍTULO (OTIMIZADO)
-// ============================================================
 async function carregarCapitulo() {
   document.getElementById('versesContainer').innerHTML = `<p style="text-align:center; padding:80px 20px; color:var(--g);">📖 Carregando...</p>`;
   
@@ -555,7 +634,7 @@ async function carregarCapitulo() {
       document.getElementById('versesContainer').innerHTML = `
         <p style="text-align:center; padding:60px 20px; color:var(--a); font-size:1rem; line-height:1.8;">
           ⚠️ Livro não encontrado no banco de dados.<br>
-          Por favor, limpe o cache e selecione a pasta novamente.
+          Volte e carregue o arquivo .txt da ACF.
         </p>`;
       return;
     }
@@ -566,7 +645,7 @@ async function carregarCapitulo() {
     const temAnterior = capitulos[currentChapter - 1] !== undefined;
     const temProximo = capitulos[currentChapter + 1] !== undefined;
     
-    document.getElementById('chapterTitle').textContent = `${currentBook.nome} — Capítulo ${currentChapter}`;
+    document.getElementById('chapterTitle').textContent = `Cap. ${currentChapter}`;
     document.getElementById('btnPrev').disabled = !temAnterior;
     document.getElementById('btnNext').disabled = !temProximo;
     
@@ -582,7 +661,6 @@ async function carregarCapitulo() {
     const cont = document.getElementById('versesContainer');
     cont.innerHTML = '';
     
-    // DocumentFragment para renderização de alta performance
     const fragment = document.createDocumentFragment();
     
     vers.forEach(v => {
@@ -621,15 +699,11 @@ function capituloAnterior() {
 }
 
 function proximoCapitulo() {
-  // Verificação simplificada, o botão já é desabilitado se não houver próximo
   currentChapter++;
   carregarCapitulo();
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
-// ============================================================
-// 🎨 MARCAÇÃO DE VERSÍCULOS
-// ============================================================
 function marcarVersiculo(cor) {
   if (!versiculoClicado) return;
   const {el, chave, verse} = versiculoClicado;
@@ -642,7 +716,7 @@ function marcarVersiculo(cor) {
       delete marcacoes[chave]; 
       showToast('⭐ Removido dos favoritos'); 
     } else { 
-      favoritos.push({bookId: currentBook.id, bookName: currentBook.nome, chapter: currentChapter, verse: verse, text: el.textContent.trim()}); 
+      favoritos.push({bookId: currentBook.id, bookName: currentBook.nome, chapter: currentChapter, verse: verse, text: el.textContent.trim(), versao: 'ACF'}); 
       showToast('⭐ Adicionado aos favoritos!'); 
     }
     saveFavs(); 
@@ -670,32 +744,32 @@ document.addEventListener('click', e => {
   }
 });
 
-// ============================================================
-// ⭐ FAVORITOS
-// ============================================================
 function atualizarBotaoFavoritoLivro() {
   const btn = document.getElementById('btnFavBook');
-  const jaFav = favoritos.some(f => f.bookId === currentBook.id);
+  const jaFav = favoritos.some(f => f.bookId === currentBook.id && f.chapter === 0);
   btn.classList.toggle('active', jaFav);
 }
 
 function favoritarLivro() {
-  const jaFav = favoritos.some(f => f.bookId === currentBook.id);
+  const jaFav = favoritos.some(f => f.bookId === currentBook.id && f.chapter === 0);
   if (jaFav) {
-    favoritos = favoritos.filter(f => f.bookId !== currentBook.id);
+    favoritos = favoritos.filter(f => !(f.bookId === currentBook.id && f.chapter === 0));
     showToast(`❌ ${currentBook.nome} removido dos favoritos`);
   } else {
-    favoritos.push({bookId: currentBook.id, bookName: currentBook.nome, chapter: 0, verse: 0, text: '📖 Livro inteiro favoritado'});
+    favoritos.push({bookId: currentBook.id, bookName: currentBook.nome, chapter: 0, verse: 0, text: '📖 Livro inteiro favoritado', versao: 'ACF'});
     showToast(`⭐ ${currentBook.nome} adicionado aos favoritos!`);
   }
   saveFavs();
   atualizarBotaoFavoritoLivro();
 }
 
-function renderFavorites() {
+function saveFavs() { localStorage.setItem('biblia_favs_acf', JSON.stringify(favoritos)); }
+function saveMarks() { localStorage.setItem('biblia_marks_acf', JSON.stringify(marcacoes)); }
+
+async function renderFavorites() {
   const list = document.getElementById('favList');
   if (favoritos.length === 0) {
-    list.innerHTML = '<div class="empty-state">⭐ Nenhum favorito ainda.<br><br>Abra um livro e clique em qualquer versículo para marcar!</div>';
+    list.innerHTML = '<div class="empty-state">⭐ Nenhum favorito ainda.<br><br>Clique em um versículo para marcar!</div>';
     return;
   }
   list.innerHTML = '';
@@ -706,23 +780,33 @@ function renderFavorites() {
       <div class="fav-book">${f.bookName}${f.chapter > 0 ? ` ${f.chapter}:${f.verse}` : ' — Livro Inteiro'}</div>
       <div class="fav-text">${f.text || 'Clique para abrir'}</div>
     `;
-    div.onclick = () => {
+    div.onclick = async () => {
       const book = LIVROS.find(l => l.id === f.bookId);
-      if (book && arquivosDisponiveis[book.id]) {
-        currentBook = book; 
-        currentChapter = f.chapter || 1;
-        document.getElementById('favScreen').classList.add('hidden');
-        document.getElementById('readScreen').classList.remove('hidden');
-        document.getElementById('bookNameTitle').textContent = `${book.num} ${book.nome}`;
-        atualizarBotaoFavoritoLivro();
-        carregarCapitulo();
-        window.scrollTo(0,0);
-      } else {
-        showToast('⚠️ Arquivo não encontrado no banco de dados!');
+      if (book) {
+        const salvo = await livroEstaSalvo(book.id);
+        if (salvo) {
+          currentBook = book; 
+          currentChapter = f.chapter || 1;
+          document.getElementById('favScreen').classList.add('hidden');
+          document.getElementById('readScreen').classList.remove('hidden');
+          document.getElementById('bookNameTitle').textContent = `${book.num} ${book.nome}`;
+          atualizarBotaoFavoritoLivro();
+          await carregarCapitulo();
+          window.scrollTo(0,0);
+        } else {
+          showToast('⚠️ Este livro não está mais salvo no dispositivo. Carregue o arquivo ACF primeiro!');
+        }
       }
     };
     list.appendChild(div);
   });
+}
+
+function trocarTestamento(test) {
+  currentTestament = test;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab[data-test="${test}"]`).classList.add('active');
+  renderBooks();
 }
 
 function trocarTela(tela) {
@@ -734,6 +818,7 @@ function trocarTela(tela) {
     document.getElementById('readScreen').classList.add('hidden');
     document.getElementById('mainScreen').classList.remove('hidden');
     renderBooks();
+    atualizarStatusBar();
   } else {
     document.getElementById('mainScreen').classList.add('hidden');
     document.getElementById('readScreen').classList.add('hidden');
@@ -742,59 +827,38 @@ function trocarTela(tela) {
   }
 }
 
-// ============================================================
-// 🌙 TEMA DIA/NOITE
-// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
 document.getElementById('btnTheme').addEventListener('click', function() {
   isDark = !isDark;
   document.body.classList.toggle('dark', isDark);
   this.textContent = isDark ? '☀️' : '🌙';
-  localStorage.setItem('biblia_dark', isDark ? '1' : '0');
-  showToast(isDark ? '🌙 Modo noite ativado' : '☀️ Modo dia ativado');
+  localStorage.setItem('biblia_dark_acf', isDark ? '1' : '0');
+  showToast(isDark ? '🌙 Modo noite' : '☀️ Modo dia');
 });
 
-// ============================================================
-// 🚀 INICIALIZAÇÃO
-// ============================================================
 window.onload = async function() {
-  await initDB(); // Inicializa o banco de dados IndexedDB
+  await initDB();
   
-  const savedDark = localStorage.getItem('biblia_dark');
+  // Tema
+  const savedDark = localStorage.getItem('biblia_dark_acf');
   if (savedDark === '1') {
     isDark = true;
     document.body.classList.add('dark');
     document.getElementById('btnTheme').textContent = '☀️';
   }
   
-  try {
-    const metaPasta = await getFromDB('meta', 'pastaSelecionada');
-    if (metaPasta && metaPasta.data) {
-      const metaArquivos = await getFromDB('meta', 'arquivosDisponiveis');
-      const metaData = await getFromDB('meta', 'dataCache');
-      
-      if (metaArquivos && metaArquivos.data) {
-        arquivosDisponiveis = metaArquivos.data;
-        pastaSelecionada = true;
-        
-        const dataFormatada = metaData && metaData.data ? new Date(metaData.data).toLocaleDateString('pt-BR') : '';
-        const livrosEncontrados = Object.keys(arquivosDisponiveis).length;
-        
-        document.getElementById('pastaStatus').innerHTML = `✅ Carregado do banco de dados 💾<br>📖 ${livrosEncontrados}/66 livros<br>📅 ${dataFormatada}`;
-        document.getElementById('pastaStatus').classList.add('cache', 'conectada');
-        document.getElementById('btnSelecionarPasta').style.display = 'none';
-        document.getElementById('btnLimparCache').style.display = 'block';
-        
-        renderBooks();
-        showToast('✅ Dados carregados! Não precisa selecionar a pasta novamente.');
-        return;
-      }
-    }
-  } catch (e) {
-    console.error("Erro ao carregar cache", e);
-  }
+  // Tamanho da letra
+  const savedFont = localStorage.getItem('biblia_font_acf') || 'md';
+  setFontSize(savedFont);
   
-  renderBooks();
-  showToast('👆 Selecione a pasta "jfa" acima. Só precisa fazer isso 1x!');
+  await renderBooks();
+  await atualizarStatusBar();
 };
 </script>
 </body>
